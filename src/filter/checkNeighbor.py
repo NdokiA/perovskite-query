@@ -1,8 +1,11 @@
 from pymatgen.core import Structure
 from collections import Counter
 from pymatgen.analysis.local_env import CrystalNN
-import os, json, logging
+import os
+import logging
 import numpy as np
+from src.utils import load_json as read_json
+from src.utils import save_json as write_json
 
 class checkNeighbor():
     def __init__(self, JSON_PATH = "TEST_QUERY.json", OXI_CIF_DIR = "TEST_CIF",
@@ -29,28 +32,14 @@ class checkNeighbor():
         self.logger = logger if logger is not None else logging.getLogger(__name__)
 
     def load_json(self):
-        with open(self.JSON_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
+        return read_json(self.JSON_PATH)
     
     def save_json(self, metadata):
         """
         Save metadata to JSON
         """
 
-        if os.path.exists(self.OUTPUT_PATH):
-            with open(self.OUTPUT_PATH, "r") as f:
-                try:
-                    results = json.load(f)
-                    if not isinstance(results, list):
-                        results = [results]
-                except json.JSONDecodeError:
-                    results = []
-        else:
-            results = []
-        
-        results.append(metadata)
-        with open(self.OUTPUT_PATH, "w") as f:
-            json.dump(results, f, indent=2)
+        write_json(metadata, self.OUTPUT_PATH)
     
     def _extract_cif(self,doc):
         """

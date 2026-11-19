@@ -1,8 +1,11 @@
 from itertools import product
-import json, os, logging
+import os
+import logging
 from pymatgen.core import Species, Element
 from pymatgen.core.structure import Structure
 from pymatgen.analysis.bond_valence import BVAnalyzer
+from src.utils import load_json as read_json
+from src.utils import save_json as write_json
 
 
 class checkOxidation():
@@ -52,27 +55,13 @@ class checkOxidation():
         self._TIER_SEVERITY = {"common": 0, "icsd": 1, "exotic": 2, "unlisted": 3}
 
     def load_json(self):
-        with open(self.json_path, "r", encoding="utf-8") as f:
-            return json.load(f)
+        return read_json(self.json_path)
 
     def save_json(self, metadata):
         """
         Save metadata to JSON
         """
-        if os.path.exists(self.output_json):
-            with open(self.output_json, "r") as f:
-                try:
-                    results = json.load(f)
-                    if not isinstance(results, list):
-                        results = [results]
-                except json.JSONDecodeError:
-                    results = []
-        else:
-            results = []
-
-        results.append(metadata)
-        with open(self.output_json, "w") as f:
-            json.dump(results, f, indent=2)
+        write_json(metadata, self.output_json)
 
     def _load_structure(self, material_id):
         cif_path = os.path.join(self.cif_dir, f"{material_id}.cif")

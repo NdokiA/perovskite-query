@@ -1,30 +1,30 @@
-import os, logging, json, time
-from config import mpAPI
-from .queryStructure import queryStructure as qS
-from mp_api.client import MPRester
+"""Find Materials Project entries by formula and download their structures."""
 
-def load_json(path):
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-    
+import argparse
+from mp_api.client import MPRester
+import os
+
+from ..queryStructure import queryStructure as qS
+mpAPI = os.environ["MP_API_KEY"]
+
+
 class queryPerovskite_Formula(qS):
-    def __init__(self, FORMULA = None,
-                 CIF_DIRS="QUERY/CIF", JSON_PATH="QUERY/QUERY.json",
-                 LOG_PATH="QUERY/LOG_QUERY/queryFormula.log",
-                 QUERIED = None,
-                 BATCH_QUERY = 9999):
+    def __init__(self, FORMULA=None, QUERY_DIRS="QUERY",
+                 QUERIED=None, BATCH_QUERY=9999):
         """
         Query and structurally verify candidate perovskite structures from Materials Project.
 
         Candidates are first identified based on formula_anonymous keyword and various others
         """
         
-        self.log_path = LOG_PATH
         self.formula = FORMULA 
-        self.queried = set(QUERIED)
-        self.BATCH_QUERY = BATCH_QUERY
+        self.queried = set(QUERIED or [])
 
-        super().__init__(BATCH_QUERY=BATCH_QUERY, CIF_DIRS=CIF_DIRS, JSON_PATH=JSON_PATH)
+        super().__init__(
+            QUERY_DIRS=QUERY_DIRS,
+            BATCH_QUERY=BATCH_QUERY,
+            log_name="queryFormula.log",
+        )
         
 
     def obtain_ID(self):
@@ -57,9 +57,29 @@ class queryPerovskite_Formula(qS):
         return list(candidate_mpids)
 
 
-if __name__ == "__main__":
-    query = queryPerovskite_Formula()
-    IDs = query.obtain_ID()
-    if not IDs:
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Search Materials Project structures by chemical formula."
+    )
+    parser.add_argument(
+        "--formula", action="append", required=True,
+        help="Formula to search (repeat the option for multiple formulas)."
+    )
+    parser.add_argument(
+        "query_directory", nargs="?", default="QUERY",
+        help="Directory for query input, CIF files, JSON, and logs."
+    )
+    args = parser.parse_args(argv)
+
+    query = queryPerovskite_Formula(
+        FORMULA=args.formula,
+        QUERY_DIRS=args.query_directory,
+    )
+    ids = query.obtain_ID()
+    if not ids:
         raise ValueError("query() called with an empty list of material IDs. Nothing to query.")
-    query.query_ID(IDs)
+    query.query_ID(ids)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,12 +1,20 @@
 [project]
 name = "inorgPerov"
-version = "0.1.0"
+version = "0.1.2"
 
 [project.scripts]
 filterQuery = "src.filter.filterQuery:main"
+queryOrigin = "src.scrapping.queryOrigin:main"
+formulaQuery = "src.scrapping.mptrj.formulaQuery:main"
+robocrystQuery = "src.scrapping.mptrj.robocrystQuery:main"
+contribsQuery = "src.scrapping.mptrj_contribs.contribsQuery:main"
+perov5Query = "src.scrapping.perov5.perov5Query:main"
 
-[tool.setuptools]
-packages = ["filterUtils"]
+trainModel = "src.predictor.assignModel:main"
+fingerprint = "src.predictor.exploreFingerprint:main"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
 
 [build-system]
 requires = ["setuptools"]

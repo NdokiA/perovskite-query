@@ -1,34 +1,23 @@
-import os, logging, json, time
+"""Convert Perov5 CSV datasets to JSON metadata and CIF structure files."""
+
+import argparse
+import os
+
 import pandas as pd
 from tqdm import tqdm
-from .queryStructure import queryStructure as qS
+from ..queryStructure import queryStructure as qS
 from pymatgen.core import Structure
-from pymatgen.analysis.phase_diagram import PhaseDiagram
-from pathlib import Path
-from config import mpAPI
-from mp_api.client import MPRester
 
 
 class queryPerov5(qS):
-    def __init__(self, DIRS="PQUERY"):
+    def __init__(self, QUERY_DIRS="PQUERY"):
 
-        self.DIRS = Path(DIRS)
-        self.CIF_DIRS = self.DIRS / "CIF"
-        self.JSON_PATH = self.DIRS / "QUERY.json"
-        self.LOG_PATH = self.DIRS / "LOG_QUERY" / "query.log"
-
-        for path in [self.JSON_PATH, self.LOG_PATH]:
-            path.parent.mkdir(parents=True, exist_ok=True)
-
-        self.CIF_DIRS.mkdir(parents=True, exist_ok=True)
-
-        self.log_path = self.LOG_PATH
-
-        super().__init__(CIF_DIRS=self.CIF_DIRS, JSON_PATH=self.JSON_PATH)
-
-    def load_json(path):
-            with open(path, "r", encoding="utf-8") as f:
-                return json.load(f)
+        super().__init__(
+            QUERY_DIRS=QUERY_DIRS,
+            log_name="query.log",
+        )
+        self.DIRS = self.query_dir
+        self.CIF_DIRS = self.cif_dirs
 
     def _extract_cif(self,doc):
         """
@@ -43,8 +32,6 @@ class queryPerov5(qS):
         """
         Save structure to CIF files
         """
-        os.makedirs(self.cif_dirs, exist_ok=True)
-
         structure = data["structure"]
 
         cif_path = os.path.join(
@@ -82,3 +69,19 @@ class queryPerov5(qS):
     
             self.save_cif(doc)
             self.save_json(doc)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Convert Perov5 CSV files into query JSON and CIF outputs."
+    )
+    parser.add_argument(
+        "directory", nargs="?", default="PQUERY",
+        help="Directory containing Perov5 CSV files and receiving outputs."
+    )
+    args = parser.parse_args(argv)
+    queryPerov5(QUERY_DIRS=args.directory).processing_perov5()
+
+
+if __name__ == "__main__":
+    main()

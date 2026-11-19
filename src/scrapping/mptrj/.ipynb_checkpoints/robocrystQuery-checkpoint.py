@@ -1,9 +1,12 @@
-import os, logging, json, time
+"""Find perovskite candidates with Robocrystallographer and download them."""
+
+import argparse
 from tqdm import tqdm
-from config import mpAPI
 from mp_api.client import MPRester
-from .queryStructure import queryStructure as qS
-from pathlib import Path
+import os
+
+from ..queryStructure import queryStructure as qS
+mpAPI = os.environ["MP_API_KEY"]
 
 FIELDS  = [
     # Identifiers
@@ -28,8 +31,7 @@ FIELDS  = [
 ]
 
 class queryPerovskite_Robocryst(qS):
-    def __init__(self, fields=FIELDS, CIF_DIRS="QUERY/CIF", JSON_PATH="QUERY/QUERY.json",
-                 ROBO_PATH = "QUERY/ROBOQUERY.json", LOG_PATH="QUERY/LOG_QUERY/queryRobo.log", BATCH_QUERY = 9999):
+    def __init__(self, QUERY_DIRS="QUERY", fields=FIELDS, BATCH_QUERY=9999):
         """
         Query and structurally verify candidate perovskite structures from Materials Project.
         Candidates are identified via a robocrystallographer keyword search (see `obtain_ID`)
@@ -38,29 +40,18 @@ class queryPerovskite_Robocryst(qS):
         ----------
         fields : list(str), optional
             Fields of the projected output for MP queries on each structure, default is FIELDS.
-        CIF_DIRS : str, optional
-            Directory path for CIF files of the queried structure.
-        JSON_PATH : str, optional
-            File path for the general query JSON output.
-        LOG_PATH : str, optional
-            File path for the run log (parent directory is created automatically if
-            it doesn't exist).
+        QUERY_DIRS : str, optional
+            Directory for all query outputs. CIF files, JSON, and logs are
+            written to conventional locations beneath it.
         """
 
-        CIF_DIRS = Path(CIF_DIRS)
-        JSON_PATH = Path(JSON_PATH)
-        LOG_PATH = Path(LOG_PATH)
-        ROBO_PATH = Path(ROBO_PATH)
-
-        for path in [JSON_PATH, LOG_PATH]:
-            path.parent.mkdir(parents=True, exist_ok=True)
-        os.makedirs(CIF_DIRS, exist_ok=True)
-        
-        self.log_path = LOG_PATH
-        self.robo_path = ROBO_PATH
-        self.BATCH_QUERY = BATCH_QUERY
-
-        super().__init__(fields, CIF_DIRS, JSON_PATH, BATCH_QUERY)
+        super().__init__(
+            QUERY_DIRS=QUERY_DIRS,
+            fields=fields,
+            BATCH_QUERY=BATCH_QUERY,
+            log_name="queryRobo.log",
+        )
+        self.robo_path = self.query_dir / "ROBOQUERY.json"
 
     def obtain_info(self):
         """
@@ -112,9 +103,23 @@ class queryPerovskite_Robocryst(qS):
     
             self.save_json(data, self.robo_path)
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Search Robocrystallographer for perovskite candidates."
+    )
+    parser.add_argument(
+        "query_directory", nargs="?", default="QUERY",
+        help="Directory for query input, CIF files, JSON, and logs."
+    )
+    args = parser.parse_args(argv)
+
+    query = queryPerovskite_Robocryst(QUERY_DIRS=args.query_directory)
+    documents = query.obtain_info()
+    ids = query.obtain_ID(documents)
+    if ids:
+        query.query_ID(ids)
+
+
 if __name__ == "__main__":
-    query = queryPerovskite_Robocryst()
-    IDs = query.obtain_ID()
-
-
+    main()
     

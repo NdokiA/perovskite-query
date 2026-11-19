@@ -1,0 +1,377 @@
+feature,selected,rank,importance
+MagpieData mean NpUnfilled,True,1,0.13467303
+MagpieData avg_dev Column,True,1,0.05205018
+MagpieData minimum GSvolume_pa,True,1,0.03580487
+MagpieData maximum Number,True,1,0.027845552
+MagpieData maximum SpaceGroupNumber,True,1,0.027043365
+MagpieData maximum NdUnfilled,True,1,0.021490665
+MagpieData minimum NUnfilled,True,1,0.020076303
+MagpieData avg_dev SpaceGroupNumber,True,1,0.01860688
+MagpieData maximum NValence,True,1,0.017995814
+MagpieData avg_dev NpValence,True,1,0.01785673
+MagpieData maximum NfUnfilled,True,1,0.017542025
+std_dev wt CN_1,True,1,0.01708021
+MagpieData mean NpValence,True,1,0.016932571
+MagpieData mean Column,True,1,0.014273655
+MagpieData mean NValence,True,1,0.013951141
+MagpieData avg_dev NfUnfilled,True,1,0.01349244
+MagpieData maximum MeltingT,True,1,0.012746168
+MagpieData maximum GSmagmom,True,1,0.012575672
+MagpieData mean NdUnfilled,True,1,0.012444815
+MagpieData avg_dev NUnfilled,True,1,0.0121223135
+mean wt CN_4,True,1,0.011817352
+MagpieData mean NfValence,True,1,0.011432431
+MagpieData mean NfUnfilled,True,1,0.011242716
+minimum octahedral CN_6,True,1,0.010720803
+MagpieData avg_dev NValence,True,1,0.010657009
+MagpieData range GSvolume_pa,True,1,0.010485562
+mean pentagonal bipyramidal CN_7,True,1,0.010481226
+minimum wt CN_4,True,1,0.010456167
+MagpieData avg_dev GSmagmom,True,1,0.010396389
+maximum wt CN_6,True,1,0.010219585
+minimum body-centered cubic CN_8,True,1,0.009997358
+MagpieData range NUnfilled,True,1,0.009822165
+MagpieData range NValence,True,1,0.009724425
+maximum T-shaped CN_3,True,1,0.009314215
+mean wt CN_14,True,1,0.009244137
+maximum cuboctahedral CN_12,True,1,0.0091707
+MagpieData range MeltingT,True,1,0.00882412
+MagpieData maximum NUnfilled,True,1,0.008754675
+mean wt CN_1,True,1,0.008668983
+MagpieData range MendeleevNumber,True,1,0.008648699
+maximum square co-planar CN_4,True,1,0.008607952
+mean wt CN_7,True,1,0.008556942
+MagpieData mean GSmagmom,True,1,0.008535927
+std_dev hexagonal pyramidal CN_7,True,1,0.0084279245
+MagpieData avg_dev MeltingT,True,1,0.00808789
+minimum rectangular see-saw-like CN_4,True,1,0.007784882
+mean wt CN_2,True,1,0.0077708457
+maximum tetrahedral CN_4,True,1,0.007604537
+MagpieData mean MeltingT,True,1,0.007535717
+mean hexagonal bipyramidal CN_8,True,1,0.0074935174
+MagpieData mean Electronegativity,True,1,0.007327116
+maximum octahedral CN_6,True,1,0.0073097926
+std_dev water-like CN_2,True,1,0.0070701404
+maximum hexagonal planar CN_6,True,1,0.006883609
+maximum wt CN_2,True,1,0.006846446
+minimum pentagonal planar CN_5,True,1,0.0068357326
+MagpieData mean MendeleevNumber,True,1,0.006588847
+std_dev body-centered cubic CN_8,True,1,0.0062941383
+MagpieData mean NsValence,True,1,0.00623801
+minimum wt CN_6,True,1,0.0061940225
+mean q2 CN_11,True,1,0.006183569
+std_dev q2 CN_12,True,1,0.006015359
+mean L-shaped CN_2,True,1,0.0059948047
+MagpieData avg_dev MendeleevNumber,True,1,0.005949944
+MagpieData mean SpaceGroupNumber,True,1,0.0058363453
+maximum wt CN_14,True,1,0.005827025
+MagpieData mean NUnfilled,True,1,0.005665021
+mean wt CN_5,True,1,0.005654649
+mean T-shaped CN_3,True,1,0.0054817977
+MagpieData range Number,True,1,0.005378899
+MagpieData avg_dev Electronegativity,True,1,0.0053116577
+mean q2 CN_10,True,1,0.0052010543
+MagpieData minimum MendeleevNumber,True,1,0.0051857964
+mean wt CN_8,True,1,0.0051314915
+mean octahedral CN_6,True,1,0.005095416
+MagpieData mean Number,True,1,0.004921288
+std_dev wt CN_5,True,1,0.0047636265
+std_dev octahedral CN_6,True,1,0.004736408
+std_dev hexagonal planar CN_6,True,1,0.004702498
+maximum q2 CN_10,True,1,0.004175889
+std_dev bent 150 degrees CN_2,True,1,0.0040473826
+std_dev T-shaped CN_3,True,1,0.0039138673
+mean rectangular see-saw-like CN_4,True,1,0.0038294068
+std_dev pentagonal planar CN_5,True,1,0.0035226613
+maximum bent 120 degrees CN_2,True,1,0.0033176935
+mean hexagonal pyramidal CN_7,True,1,0.0032322654
+maximum wt CN_4,True,1,0.003211203
+maximum pentagonal bipyramidal CN_7,True,1,0.0030357996
+MagpieData range CovalentRadius,False,2,
+MagpieData mean NdValence,False,2,
+MagpieData avg_dev NdValence,False,2,
+MagpieData avg_dev NdUnfilled,False,2,
+MagpieData maximum GSvolume_pa,False,2,
+mean water-like CN_2,False,2,
+mean hexagonal planar CN_6,False,2,
+mean body-centered cubic CN_8,False,2,
+mean q2 CN_12,False,2,
+mean wt CN_15,False,2,
+std_dev square pyramidal CN_5,False,2,
+std_dev wt CN_6,False,2,
+std_dev q6 CN_9,False,2,
+std_dev cuboctahedral CN_12,False,2,
+std_dev q4 CN_12,False,2,
+std_dev wt CN_16,False,2,
+maximum pentagonal pyramidal CN_6,False,2,
+maximum q2 CN_12,False,2,
+MagpieData avg_dev Row,False,3,
+MagpieData maximum CovalentRadius,False,3,
+MagpieData minimum NsValence,False,3,
+MagpieData avg_dev NfValence,False,3,
+MagpieData avg_dev GSvolume_pa,False,3,
+mean bent 150 degrees CN_2,False,3,
+mean linear CN_2,False,3,
+std_dev wt CN_2,False,3,
+std_dev rectangular see-saw-like CN_4,False,3,
+std_dev trigonal pyramidal CN_4,False,3,
+std_dev pentagonal pyramidal CN_6,False,3,
+std_dev q6 CN_10,False,3,
+std_dev q2 CN_11,False,3,
+minimum hexagonal planar CN_6,False,3,
+maximum bent 150 degrees CN_2,False,3,
+maximum wt CN_5,False,3,
+maximum body-centered cubic CN_8,False,3,
+maximum q4 CN_12,False,3,
+MagpieData avg_dev Number,False,4,
+MagpieData range Electronegativity,False,4,
+MagpieData mean GSvolume_pa,False,4,
+mean pentagonal planar CN_5,False,4,
+mean trigonal bipyramidal CN_5,False,4,
+mean wt CN_6,False,4,
+mean pentagonal pyramidal CN_6,False,4,
+mean q4 CN_10,False,4,
+mean q6 CN_10,False,4,
+mean wt CN_11,False,4,
+std_dev linear CN_2,False,4,
+std_dev pentagonal bipyramidal CN_7,False,4,
+std_dev q2 CN_10,False,4,
+minimum wt CN_1,False,4,
+maximum trigonal bipyramidal CN_5,False,4,
+maximum wt CN_7,False,4,
+maximum wt CN_8,False,4,
+maximum q2 CN_11,False,4,
+MagpieData mean AtomicWeight,False,5,
+MagpieData mean CovalentRadius,False,5,
+MagpieData maximum NdValence,False,5,
+MagpieData range SpaceGroupNumber,False,5,
+mean bent 120 degrees CN_2,False,5,
+mean q2 CN_9,False,5,
+mean q4 CN_11,False,5,
+mean cuboctahedral CN_12,False,5,
+mean q4 CN_12,False,5,
+std_dev wt CN_3,False,5,
+std_dev trigonal non-coplanar CN_3,False,5,
+std_dev trigonal bipyramidal CN_5,False,5,
+std_dev wt CN_8,False,5,
+std_dev wt CN_11,False,5,
+std_dev q6 CN_12,False,5,
+std_dev wt CN_14,False,5,
+minimum bent 150 degrees CN_2,False,5,
+minimum tetrahedral CN_4,False,5,
+MagpieData range AtomicWeight,False,6,
+MagpieData avg_dev AtomicWeight,False,6,
+MagpieData range Column,False,6,
+MagpieData avg_dev CovalentRadius,False,6,
+MagpieData minimum Electronegativity,False,6,
+MagpieData mean NsUnfilled,False,6,
+MagpieData avg_dev NpUnfilled,False,6,
+mean square co-planar CN_4,False,6,
+mean tetrahedral CN_4,False,6,
+mean wt CN_13,False,6,
+std_dev wt CN_4,False,6,
+std_dev see-saw-like CN_4,False,6,
+std_dev wt CN_12,False,6,
+std_dev wt CN_13,False,6,
+minimum trigonal pyramidal CN_4,False,6,
+minimum pentagonal pyramidal CN_6,False,6,
+maximum wt CN_9,False,6,
+maximum q4 CN_10,False,6,
+MagpieData minimum MeltingT,False,7,
+MagpieData mean Row,False,7,
+MagpieData maximum NpUnfilled,False,7,
+mean wt CN_3,False,7,
+mean q6 CN_9,False,7,
+mean wt CN_10,False,7,
+mean wt CN_12,False,7,
+mean wt CN_16,False,7,
+std_dev bent 120 degrees CN_2,False,7,
+std_dev wt CN_10,False,7,
+maximum wt CN_1,False,7,
+maximum water-like CN_2,False,7,
+maximum linear CN_2,False,7,
+maximum rectangular see-saw-like CN_4,False,7,
+maximum q6 CN_11,False,7,
+maximum wt CN_12,False,7,
+maximum q6 CN_12,False,7,
+maximum wt CN_13,False,7,
+MagpieData avg_dev NsValence,False,8,
+mean trigonal non-coplanar CN_3,False,8,
+mean trigonal pyramidal CN_4,False,8,
+mean square pyramidal CN_5,False,8,
+mean q6 CN_12,False,8,
+std_dev square co-planar CN_4,False,8,
+std_dev wt CN_7,False,8,
+std_dev hexagonal bipyramidal CN_8,False,8,
+std_dev q2 CN_9,False,8,
+minimum square co-planar CN_4,False,8,
+maximum L-shaped CN_2,False,8,
+maximum trigonal planar CN_3,False,8,
+maximum square pyramidal CN_5,False,8,
+maximum q4 CN_9,False,8,
+maximum wt CN_10,False,8,
+maximum q6 CN_10,False,8,
+maximum q4 CN_11,False,8,
+maximum wt CN_15,False,8,
+MagpieData minimum Number,False,9,
+MagpieData maximum NsUnfilled,False,9,
+mean wt CN_9,False,9,
+mean q4 CN_9,False,9,
+mean q6 CN_11,False,9,
+std_dev L-shaped CN_2,False,9,
+std_dev trigonal planar CN_3,False,9,
+std_dev q4 CN_9,False,9,
+std_dev q4 CN_10,False,9,
+std_dev q4 CN_11,False,9,
+minimum wt CN_2,False,9,
+minimum linear CN_2,False,9,
+maximum trigonal non-coplanar CN_3,False,9,
+maximum trigonal pyramidal CN_4,False,9,
+maximum pentagonal planar CN_5,False,9,
+maximum hexagonal bipyramidal CN_8,False,9,
+maximum q6 CN_9,False,9,
+maximum wt CN_11,False,9,
+mean trigonal planar CN_3,False,10,
+std_dev wt CN_9,False,10,
+std_dev q6 CN_11,False,10,
+minimum bent 120 degrees CN_2,False,10,
+maximum sgl_bd CN_1,False,10,
+maximum wt CN_3,False,10,
+maximum see-saw-like CN_4,False,10,
+maximum hexagonal pyramidal CN_7,False,10,
+maximum q2 CN_9,False,10,
+maximum wt CN_16,False,10,
+maximum wt CN_17,False,10,
+maximum wt CN_18,False,10,
+maximum wt CN_19,False,10,
+maximum wt CN_20,False,10,
+maximum wt CN_21,False,10,
+maximum wt CN_22,False,10,
+maximum wt CN_23,False,10,
+maximum wt CN_24,False,10,
+minimum q6 CN_11,False,11,
+minimum wt CN_12,False,11,
+minimum cuboctahedral CN_12,False,11,
+minimum q2 CN_12,False,11,
+minimum q4 CN_12,False,11,
+minimum q6 CN_12,False,11,
+minimum wt CN_13,False,11,
+minimum wt CN_14,False,11,
+minimum wt CN_15,False,11,
+minimum wt CN_16,False,11,
+minimum wt CN_17,False,11,
+minimum wt CN_18,False,11,
+minimum wt CN_19,False,11,
+minimum wt CN_20,False,11,
+minimum wt CN_21,False,11,
+minimum wt CN_22,False,11,
+minimum wt CN_23,False,11,
+minimum wt CN_24,False,11,
+minimum square pyramidal CN_5,False,12,
+minimum trigonal bipyramidal CN_5,False,12,
+minimum wt CN_7,False,12,
+minimum hexagonal pyramidal CN_7,False,12,
+minimum pentagonal bipyramidal CN_7,False,12,
+minimum wt CN_8,False,12,
+minimum hexagonal bipyramidal CN_8,False,12,
+minimum wt CN_9,False,12,
+minimum q2 CN_9,False,12,
+minimum q4 CN_9,False,12,
+minimum q6 CN_9,False,12,
+minimum wt CN_10,False,12,
+minimum q2 CN_10,False,12,
+minimum q4 CN_10,False,12,
+minimum q6 CN_10,False,12,
+minimum wt CN_11,False,12,
+minimum q2 CN_11,False,12,
+minimum q4 CN_11,False,12,
+std_dev wt CN_15,False,13,
+std_dev wt CN_17,False,13,
+std_dev wt CN_18,False,13,
+std_dev wt CN_19,False,13,
+std_dev wt CN_20,False,13,
+std_dev wt CN_21,False,13,
+std_dev wt CN_22,False,13,
+std_dev wt CN_23,False,13,
+std_dev wt CN_24,False,13,
+minimum sgl_bd CN_1,False,13,
+minimum L-shaped CN_2,False,13,
+minimum water-like CN_2,False,13,
+minimum wt CN_3,False,13,
+minimum trigonal planar CN_3,False,13,
+minimum trigonal non-coplanar CN_3,False,13,
+minimum T-shaped CN_3,False,13,
+minimum see-saw-like CN_4,False,13,
+minimum wt CN_5,False,13,
+MagpieData mode GSbandgap,False,14,
+MagpieData minimum GSmagmom,False,14,
+MagpieData range GSmagmom,False,14,
+MagpieData mode GSmagmom,False,14,
+MagpieData minimum SpaceGroupNumber,False,14,
+MagpieData mode SpaceGroupNumber,False,14,
+mean sgl_bd CN_1,False,14,
+mean see-saw-like CN_4,False,14,
+mean wt CN_17,False,14,
+mean wt CN_18,False,14,
+mean wt CN_19,False,14,
+mean wt CN_20,False,14,
+mean wt CN_21,False,14,
+mean wt CN_22,False,14,
+mean wt CN_23,False,14,
+mean wt CN_24,False,14,
+std_dev sgl_bd CN_1,False,14,
+std_dev tetrahedral CN_4,False,14,
+MagpieData avg_dev NsUnfilled,False,15,
+MagpieData mode NsUnfilled,False,15,
+MagpieData minimum NpUnfilled,False,15,
+MagpieData range NpUnfilled,False,15,
+MagpieData mode NpUnfilled,False,15,
+MagpieData minimum NdUnfilled,False,15,
+MagpieData range NdUnfilled,False,15,
+MagpieData mode NdUnfilled,False,15,
+MagpieData minimum NfUnfilled,False,15,
+MagpieData range NfUnfilled,False,15,
+MagpieData mode NfUnfilled,False,15,
+MagpieData mode NUnfilled,False,15,
+MagpieData mode GSvolume_pa,False,15,
+MagpieData minimum GSbandgap,False,15,
+MagpieData maximum GSbandgap,False,15,
+MagpieData range GSbandgap,False,15,
+MagpieData mean GSbandgap,False,15,
+MagpieData avg_dev GSbandgap,False,15,
+MagpieData maximum NsValence,False,16,
+MagpieData range NsValence,False,16,
+MagpieData mode NsValence,False,16,
+MagpieData minimum NpValence,False,16,
+MagpieData maximum NpValence,False,16,
+MagpieData range NpValence,False,16,
+MagpieData mode NpValence,False,16,
+MagpieData minimum NdValence,False,16,
+MagpieData range NdValence,False,16,
+MagpieData mode NdValence,False,16,
+MagpieData minimum NfValence,False,16,
+MagpieData maximum NfValence,False,16,
+MagpieData range NfValence,False,16,
+MagpieData mode NfValence,False,16,
+MagpieData minimum NValence,False,16,
+MagpieData mode NValence,False,16,
+MagpieData minimum NsUnfilled,False,16,
+MagpieData range NsUnfilled,False,16,
+MagpieData mode Number,False,17,
+MagpieData maximum MendeleevNumber,False,17,
+MagpieData mode MendeleevNumber,False,17,
+MagpieData minimum AtomicWeight,False,17,
+MagpieData maximum AtomicWeight,False,17,
+MagpieData mode AtomicWeight,False,17,
+MagpieData mode MeltingT,False,17,
+MagpieData minimum Column,False,17,
+MagpieData maximum Column,False,17,
+MagpieData mode Column,False,17,
+MagpieData minimum Row,False,17,
+MagpieData maximum Row,False,17,
+MagpieData range Row,False,17,
+MagpieData mode Row,False,17,
+MagpieData minimum CovalentRadius,False,17,
+MagpieData mode CovalentRadius,False,17,
+MagpieData maximum Electronegativity,False,17,
+MagpieData mode Electronegativity,False,17,

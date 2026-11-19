@@ -1,19 +1,25 @@
-import os, logging, json, time
+"""Download perovskite contributions from MPContribs."""
+
+import argparse
+import time
+import os
+
 from tqdm.auto import tqdm
-from config import mpAPI
-from .queryStructure import queryStructure as qS
-from mpcontribs.client import Client
-client = Client(apikey=mpAPI, project="Multinary_Oxides")
+from ..queryStructure import queryStructure as qS
+mpAPI = os.environ["MP_API_KEY"]
 
 class queryPerovskite_Contribs(qS):
-    def __init__(self, CIF_DIRS = "QUERY/CIF", JSON_PATH = "QUERY/QUERY.json",
-                 LOG_PATH = "QUERY/LOG_QUERY/queryContrib.log"):
-        
-        self.log_path = LOG_PATH
-        super().__init__(CIF_DIRS=CIF_DIRS, JSON_PATH=JSON_PATH)
+    def __init__(self, QUERY_DIRS="CQUERY"):
+        super().__init__(
+            QUERY_DIRS=QUERY_DIRS,
+            log_name="queryContrib.log",
+        )
+        from mpcontribs.client import Client
+
+        self.client = Client(apikey=mpAPI, project="Multinary_Oxides")
 
     def query_data(self):
-        query = client.download_contributions(
+        query = self.client.download_contributions(
             query = {"data__perovskite__exact": "Yes"},
             include=["structures"]
         )
@@ -40,18 +46,29 @@ class queryPerovskite_Contribs(qS):
 
         query = self._timed("Querying MP-Contribs Data", self.query_data)
         self._log("Saving Data...")
+        if query is None:
+            raise RuntimeError("MPContribs query failed; see the log for details")
         for doc in tqdm(query, desc = "Processing query results", unit = "material"):
             doc_dict = self.obtain_json(doc)
             self.save_cif(doc_dict)
             self.save_json(doc_dict)
 
-            elapsed = time.perf_counter() - start
+        elapsed = time.perf_counter() - start
         self._log(f"Query completed in {elapsed:.3f} s")
 
-if __name__ == "__main__":
-    qPC = queryPerovskite_Contribs(
-        CIF_DIRS="CQUERY/CIF", 
-        JSON_PATH="CQUERY/QUERY.json",
-        LOG_PATH="CQUERY/LOG_QUERY/queryContrib.log"
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Download perovskite contributions from MPContribs."
     )
-    qPC.query_ID()
+    parser.add_argument(
+        "query_directory", nargs="?", default="CQUERY",
+        help="Directory for CIF files, JSON, and logs."
+    )
+    args = parser.parse_args(argv)
+
+    query = queryPerovskite_Contribs(QUERY_DIRS=args.query_directory)
+    query.query_ID()
+
+
+if __name__ == "__main__":
+    main()

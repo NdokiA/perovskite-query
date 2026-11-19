@@ -1,18 +1,25 @@
-from config import mpAPI
+"""Query Materials Project data origins and calculation task metadata."""
+
+import argparse
+import logging
+import os, time
+from pathlib import Path
 from mp_api.client import MPRester
-import os, logging, json, time
+
+from src.utils import load_json as read_json
+from src.utils import save_json as write_json
+mpAPI = os.environ["MP_API_KEY"]
 
 class queryOrigin():
-    def __init__(self, JSON_PATH="QUERY/QUERY.json",
-                 ORIGIN_PATH="QUERY/ORIGIN.json",
-                 TASK_PATH="QUERY/ELECTRONIC_ORIGIN.json",
-                 LOG_PATH="QUERY/LOG_QUERY/queryOrigin.log",
-                 BATCH_QUERY = 9999):
-        
-        self.json_path = JSON_PATH
-        self.origin_path = ORIGIN_PATH
-        self.log_path = LOG_PATH
-        self.task_path = TASK_PATH
+    def __init__(self, QUERY_DIRS="QUERY", BATCH_QUERY=9999):
+        if BATCH_QUERY < 1:
+            raise ValueError("BATCH_QUERY must be greater than zero")
+
+        self.query_dir = Path(QUERY_DIRS)
+        self.json_path = self.query_dir / "QUERY.json"
+        self.origin_path = self.query_dir / "ORIGIN.json"
+        self.log_path = self.query_dir / "LOG_QUERY" / "queryOrigin.log"
+        self.task_path = self.query_dir / "ELECTRONIC_ORIGIN.json"
 
         docs = self.load_json(self.json_path)
         self.docs = {doc["material_id"]: doc for doc in docs}
@@ -20,36 +27,19 @@ class queryOrigin():
         self._setup_logger()
         self.BATCH_QUERY = BATCH_QUERY
     
-    def load_json(self, path):
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
-
-    def save_json(self, metadata, path, update=True):
-
-        if update and os.path.exists(path):
-            with open(path, "r") as f:
-                try:
-                    results = json.load(f)
-                    if not isinstance(results, list):
-                        results = [results]
-                except json.JSONDecodeError:
-                    results = []
-        else:
-            results = []
-
-        if isinstance(metadata, list):
-            results.extend(metadata)
-        else:
-            results.append(metadata)
-
-        with open(path, "w") as f:
-            json.dump(results, f, indent=2)
-
     def batch_ID(self, mpids):
         """Split mpids into chunks of at most self.BATCH_QUERY."""
         batches = [mpids[i:i + self.BATCH_QUERY]
                    for i in range(0, len(mpids), self.BATCH_QUERY)]
         return batches
+
+    def load_json(self, path):
+        """Load JSON from *path*."""
+        return read_json(path)
+
+    def save_json(self, metadata, path, update=True):
+        """Append metadata to a JSON list at *path*."""
+        write_json(metadata, path, update=update)
 
     def _setup_logger(self):
         """
@@ -60,9 +50,7 @@ class queryOrigin():
         instances pointed at different `LOG_PATH`s don't accumulate each other's
         file handlers.
         """
-        log_dir = os.path.dirname(self.log_path)
-        if log_dir:
-            os.makedirs(log_dir, exist_ok=True)
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
 
         self.logger = logging.getLogger(f"{__name__}.queryPerovskite.{id(self)}")
         self.logger.setLevel(logging.INFO)
@@ -158,9 +146,10 @@ class queryOrigin():
  
         obtained = len(obtained_ids)
         self._log(f"Finished Origin Query for all {total} MPIDs")
+        percentage = obtained / total if total else 0
         self._log(
             f"Origin query: obtained {obtained}/{total} "
-            f"({obtained/total:.1%}), missing {total - obtained}"
+            f"({percentage:.1%}), missing {total - obtained}"
         )
  
         self.save_json(metadata_origin, self.origin_path, False)
@@ -234,15 +223,25 @@ class queryOrigin():
             )
  
         self.save_json(metadata_task, self.task_path, False)
- 
+
         total_elapsed = time.time() - start_total
         self._log(f"Total execution time: {total_elapsed:.3f} s")
         return metadata_task
 
-if __name__ == "__main__":
-    qO = queryOrigin()
-    mpids = list(qO.docs.keys())
-    metadata_origin = qO.get_origin(mpids)
-    metadata_task = qO.get_task(data_origins=metadata_origin)
-    
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Query Materials Project origins and task metadata."
+    )
+    parser.add_argument(
+        "query_directory", nargs="?", default="QUERY",
+        help="Directory containing QUERY.json and receiving query results."
+    )
+    args = parser.parse_args(argv)
 
+    query = queryOrigin(QUERY_DIRS=args.query_directory)
+    origin_data = query.get_origin(list(query.docs))
+    query.get_task(data_origins=origin_data)
+
+
+if __name__ == "__main__":
+    main()
