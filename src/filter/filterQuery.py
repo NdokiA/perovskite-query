@@ -217,16 +217,18 @@ class filterQuery():
         """
         Perform cif relaxation if self.needRelax=True. Routine for filtering perov5 dataset.
         """
+        if self.relaxCalculator is None:
+            raise RuntimeError("relaxCalculator is not initialized; pass relax_only=True.")
+
         cif_dir = Path(self.cif_dirs)
         out_dirs = cif_dir.parent / "RELAXED_CIF"
         out_dirs.mkdir(parents=True, exist_ok=True)
-        cif_files = list(cif_dir.glob("*.cif"))
 
         print(f"Performing Relaxation in {self.cif_dirs} directory")
         self._log(f"Performing Relaxation in {self.cif_dirs} directory")
-        for cif_path in tqdm(cif_files, desc="Number of files", unit="mpids"):
-            mpid = cif_path.stem
-            if mpid not in self.kept["docs"]:
+        for mpid in tqdm(list(self.kept["docs"]), desc="Number of files", unit="mpids"):
+            cif_path = cif_dir / f"{mpid}.cif"
+            if not cif_path.is_file():
                 continue
             self._log(f"Performing relaxation for {cif_path.name}")
             out_path = out_dirs / cif_path.name
@@ -248,18 +250,20 @@ class filterQuery():
         Calculate energy above hull from total energy if self.needEhull=True.
         Routine for filtering MatContribs dataset
         """
+        if self.relaxCalculator is None:
+            raise RuntimeError("relaxCalculator is not initialized; pass from_total=True.")
+
         cif_dir = Path(self.cif_dirs)
-        cif_files = list(cif_dir.glob("*.cif"))
 
         print(f"Performing Hull Energy calculation in {self.cif_dirs} directory")
         self._log(f"Performing Hull Energy calculation in {self.cif_dirs} directory")
-        for cif_path in tqdm(cif_files, desc="Number of files", unit="mpids"):
-            mpid = cif_path.stem
-            if mpid not in self.kept["docs"]:
+        for mpid, doc in tqdm(list(self.kept["docs"].items()), desc="Number of files", unit="mpids"):
+            cif_path = cif_dir / f"{mpid}.cif"
+            if not cif_path.is_file():
                 continue
             self._log(f"Performing Hull Energy calculation for {cif_path.name}")
             try:
-                e_total = self.kept["docs"][mpid]["total_energy"]
+                e_total = doc["total_energy"]
                 hull_record = self.relaxCalculator.hull_total(cif_path, e_total)
                 hull_record.pop("formula", None)
 
@@ -269,21 +273,23 @@ class filterQuery():
                 
     def hull_cif_form(self):
         """
-        Calculate energy above hull from total energy if self.needEhull=True.
+        Calculate energy above hull from formation energy if self.needEhull=True.
         Routine for filtering MatContribs dataset
         """
+        if self.relaxCalculator is None:
+            raise RuntimeError("relaxCalculator is not initialized; pass from_formation=True.")
+
         cif_dir = Path(self.cif_dirs)
-        cif_files = list(cif_dir.glob("*.cif"))
 
         print(f"Performing Hull Energy calculation in {self.cif_dirs} directory")
         self._log(f"Performing Hull Energy calculation in {self.cif_dirs} directory")
-        for cif_path in tqdm(cif_files, desc="Number of files", unit="mpids"):
-            mpid = cif_path.stem
-            if mpid not in self.kept["docs"]:
+        for mpid, doc in tqdm(list(self.kept["docs"].items()), desc="Number of files", unit="mpids"):
+            cif_path = cif_dir / f"{mpid}.cif"
+            if not cif_path.is_file():
                 continue
             self._log(f"Performing Hull Energy calculation for {cif_path.name}")
             try:
-                e_form = self.kept["docs"][mpid]["formation_energy"]
+                e_form = doc["formation_energy"]
                 hull_record = self.relaxCalculator.hull_formation(cif_path, e_form)
                 hull_record.pop("formula", None)
 
