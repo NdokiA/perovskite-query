@@ -25,10 +25,11 @@ for name in ("mp_api", "urllib3", "CHGNetHullScreener"):
 
 class filterQuery():
 
-    def __init__(self, QUERY_DIRS="QUERY", needRelax=False, needEhull=False, ehull_lim=0.15, atom_lim=20, 
-                 limited_x = True, *args, **kwargs):
-        self.needRelax = needRelax
-        self.needEhull = needEhull
+    def __init__(self, QUERY_DIRS="QUERY", ehull_lim=0.15, atom_lim=20, 
+                 limited_x = True, from_total = False, from_formation = False, *args, **kwargs):
+        self.from_total = from_total
+        self.from_formation = from_formation
+        
         self.ehull_lim = ehull_lim
         self.atom_lim = atom_lim
         self.allowed_x = None
@@ -231,7 +232,7 @@ class filterQuery():
                 relaxed_record = self.relaxCalculator.relax_one(cif_path, out_path)
                 relaxed_record.pop("formula", None)
 
-                target_information = ["formation_energy", "energy_above_hull", "rmsd_sitewise_A", "rms_matcher_normalized", "volume_change_pct"]
+                target_information = ["total_energy", "rmsd_sitewise_A", "rms_matcher_normalized", "volume_change_pct"]
                 for param in target_information:
                     self.kept["docs"][mpid][param] = relaxed_record[param]
             except Exception as exc:
@@ -239,9 +240,33 @@ class filterQuery():
 
         self.cif_dirs = str(out_dirs)
 
-    def hull_cif(self):
+    def hull_cif_total(self):
         """
-        Calculate energy above hull from formation energy if self.needEhull=True.
+        Calculate energy above hull from total energy if self.needEhull=True.
+        Routine for filtering MatContribs dataset
+        """
+        cif_dir = Path(self.cif_dirs)
+        cif_files = list(cif_dir.glob("*.cif"))
+
+        print(f"Performing Hull Energy calculation in {self.cif_dirs} directory")
+        self._log(f"Performing Hull Energy calculation in {self.cif_dirs} directory")
+        for cif_path in tqdm(cif_files, desc="Number of files", unit="mpids"):
+            mpid = cif_path.stem
+            if mpid not in self.kept["docs"]:
+                continue
+            self._log(f"Performing Hull Energy calculation for {cif_path.name}")
+            try:
+                e_total = self.kept["docs"][mpid]["total_energy"]
+                hull_record = self.relaxCalculator.hull_total(cif_path, e_total)
+                hull_record.pop("formula", None)
+
+                self.kept["docs"][mpid]["energy_above_hull"] = hull_record["energy_above_hull"]
+            except Exception as exc:
+                self._log(f"ERROR calculating Ehull for {cif_path.name}: {exc}")
+                
+    def hull_cif_form(self):
+        """
+        Calculate energy above hull from total energy if self.needEhull=True.
         Routine for filtering MatContribs dataset
         """
         cif_dir = Path(self.cif_dirs)
@@ -256,13 +281,12 @@ class filterQuery():
             self._log(f"Performing Hull Energy calculation for {cif_path.name}")
             try:
                 e_form = self.kept["docs"][mpid]["formation_energy"]
-                hull_record = self.relaxCalculator.hull_one(cif_path, e_form)
+                hull_record = self.relaxCalculator.hull_formation(cif_path, e_form)
                 hull_record.pop("formula", None)
 
                 self.kept["docs"][mpid]["energy_above_hull"] = hull_record["energy_above_hull"]
             except Exception as exc:
                 self._log(f"ERROR calculating Ehull for {cif_path.name}: {exc}")
-
 
     def filter_atom(self):
         removed = 0
@@ -313,10 +337,10 @@ class filterQuery():
         )
 
     def filter_Ehull(self):
-        if self.needRelax:
-            self.relax_cif()
-        elif self.needEhull:
-            self.hull_cif()
+        if self.from_total:
+            self.hull_cif_total()
+        elif self.from_formation:
+            self.hull_cif_form()
 
         removed = 0
         self._log("Starting E_hull check")
@@ -416,9 +440,9 @@ class filterQuery():
 
 # How to run (from the repository root, using -m because of relative imports):
 #   python -m src.filter.filterQuery QUERY
-#   python -m src.filter.filterQuery QUERY --need-relax --ehull-lim 0.15 --atom-lim 20
-#   python -m src.filter.filterQuery QUERY --need-ehull --no-limited-x
-#   python -m src.filter.filterQuery QUERY --need-relax --device cuda --steps 500 --fmax 0.05
+#   python -m src.filter.filterQuery QUERY --from-total --ehull-lim 0.15 --atom-lim 20
+#   python -m src.filter.filterQuery QUERY --from-formation --no-limited-x
+#   python -m src.filter.filterQuery QUERY --relax-only --device cuda --steps 500 --fmax 0.05
 def main(argv=None):
     """Run the filtering pipeline using the selected query directory."""
     parser = argparse.ArgumentParser(
@@ -431,14 +455,19 @@ def main(argv=None):
         help="Path to the query directory (default: QUERY)",
     )
     parser.add_argument(
-        "--need-relax",
+        "--from-total",
         action="store_true",
-        help="Relax CIF structures with CHGNet and compute Ehull before filtering",
+        help="Calculate Ehull from total_energy before filtering without relaxing the materials",
     )
     parser.add_argument(
-        "--need-ehull",
+        "--from-formation",
         action="store_true",
-        help="Calculate Ehull from formation_energy before filtering (when not relaxing)",
+        help="Calculate Ehull from formation_energy before filtering without relaxing the materials",
+    )
+     parser.add_argument(
+        "--relax-only",
+        action="store_true",
+        help="Relax a structure from its directory without performing any filtering process",
     )
     parser.add_argument(
         "--ehull-lim",
@@ -496,8 +525,8 @@ def main(argv=None):
 
     fQ = filterQuery(
         QUERY_DIRS=str(query_dirs),
-        needRelax=args.need_relax,
-        needEhull=args.need_ehull,
+        from_total=args.from_total,
+        from_formation=args.from_formation,
         ehull_lim=args.ehull_lim,
         atom_lim=args.atom_lim,
         limited_x=args.limited_x,
@@ -508,11 +537,14 @@ def main(argv=None):
         skip_existing=args.skip_existing,
     )
 
-    fQ.filter_Ehull()
-    fQ.filter_oxidation()
-    fQ.filter_neighbor()
-    fQ.filter_tolerance()
-    fQ.filter_atom()
+    if not args.relax_only:
+        fQ.filter_Ehull()
+        fQ.filter_oxidation()
+        fQ.filter_neighbor()
+        fQ.filter_tolerance()
+        fQ.filter_atom()
+    else:
+        fQ.relax_cif()
     fQ.save_all()
     
 if __name__ == "__main__":

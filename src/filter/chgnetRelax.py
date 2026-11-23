@@ -112,7 +112,7 @@ class chgNetRelax:
         Predict total energy (eV) of a structure without doing relaxation
         """
         pred=self.relaxer.calculator.model.predict_structure(structure)
-        return float(pred["e"]*len(structure)) #returns eV/atom
+        return float(pred["e"]*len(structure))
 
     def calculate_energy_from_eform(self, relaxed, e_form):
         """
@@ -180,25 +180,41 @@ class chgNetRelax:
             relaxed,e_total,n_steps = self.calculate_relax_energy(initial.copy())
             relaxed.to(filename=str(out_path))
 
-        e_form, e_hull = self.calculate_stability(relaxed, e_total, label)
         rms_norm, rmsd_a, dvol = self.calculate_rmsd(initial, relaxed)
 
         return {
             "label": label,
             "formula": relaxed.composition.reduced_formula,
             "n_sites": len(relaxed),
-            "energy_per_atom": e_total/len(relaxed),
-            "formation_energy": e_form,
-            "energy_above_hull": e_hull,
+            "total_energy": e_total,
             "rmsd_sitewise_A": rmsd_a,
             "rms_matcher_normalized": rms_norm,
             "volume_change_pct": dvol,
             "status": "ok"
         }
 
-    def hull_one(self, cif_path, e_form):
+    def hull_total(self, cif_path, e_total):
         """
-        Pipeline for calculating eHull out of eForm, specific for MPContribs' perovskite
+        Pipeline for calculating eHull out of Total Energy, specific for Perov5's perovskite
+        """
+        cif_path = Path(cif_path)
+        label = cif_path.stem
+        
+        relaxed = self.load_structure(cif_path)
+        e_form_calc, e_hull = self.calculate_stability(relaxed, e_total, label)
+
+        return {
+            "label": label,
+            "formula": relaxed.composition.reduced_formula,
+            "n_sites": len(relaxed),
+            "total_energy": e_total,
+            "formation_energy": e_form_calc,
+            "energy_above_hull": e_hull,
+        }
+    
+    def hull_formation(self, cif_path, e_form):
+        """
+        Pipeline for calculating eHull out of Formation Energy, specific for MPContribs' perovskite
         """
         cif_path = Path(cif_path)
         label = cif_path.stem
@@ -211,11 +227,7 @@ class chgNetRelax:
             "label": label,
             "formula": relaxed.composition.reduced_formula,
             "n_sites": len(relaxed),
-            "energy_per_atom": e_total/len(relaxed),
+            "total_energy": e_total,
             "formation_energy": e_form_calc,
             "energy_above_hull": e_hull,
-            "rmsd_sitewise_A": None,
-            "rms_matcher_normalized": None,
-            "volume_change_pct": None,
-            "status": "ok"
         }
