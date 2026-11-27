@@ -162,6 +162,7 @@ class ModelTraining:
         condition = "regression" if if_regression else "classification"
         X_train, X_test, y_train, y_test = self.which_data(if_regression)
         predictor = self.build_model(if_regression)
+        scoring = ["r2", "neg_mean_absolute_error"] if if_regression else ["accuracy", "f1_macro"]
         
 
         pipeline = Pipeline(
@@ -182,9 +183,10 @@ class ModelTraining:
         grid_search = GridSearchCV(
             estimator=pipeline,
             param_grid=param_grid,
+            scoring=scoring,
             cv=cv,
             n_jobs=-1,
-            refit=True
+            refit=scoring[0],
         )
         grid_search.fit(X_train, y_train)
         model = grid_search.best_estimator_
@@ -192,11 +194,23 @@ class ModelTraining:
                                       x_train=X_train, x_test=X_test,
                                       y_train=y_train, y_test=y_test, 
                                       model=model)
+        grid_metrics = self.evaluate_gridCV(grid_search)
 
-        print(f"Best CV Score {condition}: {grid_search.best_score_:.4f}")
+        best_idx = grid_search.best_index_
+        cv_results = grid_search.cv_results_
+        scores_summary = ", ".join(
+            f"{m}: {cv_results[f'mean_test_{m}'][best_idx]:.4f}" for m in scoring
+        )
+        print(f"Best CV Score {condition} ({scores_summary})")
         print(f"Best Hyperparameters {condition}: {grid_search.best_params_}")
 
-        return model, metrics
+        return model, metrics, grid_metrics
+
+    def evaluate_gridCV(self, grid):
+        df = pd.DataFrame(grid.cv_results_)
+        split_cols = [c for c in df.columns if c.startswith("split") and "_test_" in c]
+        return df.loc[[grid.best_index_], split_cols]
+
 
     def evaluate_model(self, if_regression = True, *args, **kwargs):
         return self.evaluate_model_regression(*args, **kwargs) if if_regression else self.evaluate_model_classification(*args, **kwargs)
@@ -278,7 +292,7 @@ class ModelTraining:
 
     def run_training_pipeline(self, selected_features, if_regression=True,
                              param_grid=None, cv=5):
-        model, metrics = self.tune_model(selected_features,
+        model, metrics, metrics_cv = self.tune_model(selected_features,
                                         param_grid=param_grid,
                                         cv=cv,
                                         if_regression=if_regression)
@@ -286,7 +300,9 @@ class ModelTraining:
 
         condition = "regression" if if_regression else "classification"
         metrics_path = self.save_model_path / f"metrics_{condition}.csv"
+        metrics_cv_path = self.save_model_path / f"metrics_cv_{condition}.csv"
         metrics.to_csv(metrics_path, index_label="metric")
+        metrics_cv.to_csv(metrics_cv_path, index_label="metric")
 
 def get_parser(include_step: bool = True):
     parser = argparse.ArgumentParser(

@@ -93,6 +93,20 @@ class ModelTraining(xgbModel):
 
         return make_scorer(_score, greater_is_better=True)
 
+    def _median_r2_scorer(self):
+        """R² score evaluated on the median quantile prediction column."""
+        mid_idx = (
+            self.quantiles.index(0.5)
+            if 0.5 in self.quantiles
+            else len(self.quantiles) // 2
+        )
+
+        def _score(y_true, y_pred):
+            pred = y_pred[:, mid_idx] if np.ndim(y_pred) == 2 else y_pred
+            return float(r2_score(y_true, pred))
+
+        return make_scorer(_score, greater_is_better=True)
+
     def tune_model(self, selected_feature_names, param_grid=None, cv=5, if_regression=True):
         """Tune hyperparameters, then calibrate classifier post-tuning."""
         condition = "regression" if if_regression else "classification"
@@ -119,14 +133,25 @@ class ModelTraining(xgbModel):
             }
 
         use_cqr = if_regression and self.cqr_method
-        scoring = self._quantile_pinball_scorer() if if_regression else None
+        scoring = (
+            {
+                "quantile_pinball": self._quantile_pinball_scorer(),
+                "r2": self._median_r2_scorer(),
+            }
+            if if_regression
+            else {
+                "accuracy": "accuracy",
+                "f1_macro": "f1_macro",
+            }
+        )
+        refit_metric = "quantile_pinball" if if_regression else "accuracy"
         grid_search = GridSearchCV(
             estimator=pipeline,
             param_grid=param_grid,
             scoring=scoring,
             cv=cv,
             n_jobs=-1,
-            refit=not use_cqr,
+            refit=refit_metric,
         )
         grid_search.fit(X_train_true, y_train_true)
         model = None if use_cqr else grid_search.best_estimator_
@@ -159,10 +184,16 @@ class ModelTraining(xgbModel):
             y_test=y_test,
             model=model,
         )
+        grid_metrics = self.evaluate_gridCV(grid_search)
 
-        print(f"Best CV Score {condition}: {grid_search.best_score_:.4f}")
+        best_idx = grid_search.best_index_
+        cv_results = grid_search.cv_results_
+        scores_summary = ", ".join(
+            f"{m}: {cv_results[f'mean_test_{m}'][best_idx]:.4f}" for m in scoring
+        )
+        print(f"Best CV Score {condition} ({scores_summary})")
         print(f"Best Hyperparameters {condition}: {grid_search.best_params_}")
-        return model, metrics
+        return model, metrics, grid_metrics
 
 
     def cqr_fitted_estimators(self, best_params, selected_feature_names, x_train, y_train):

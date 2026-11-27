@@ -37,6 +37,24 @@ MODEL_REGISTRY: dict[str, ModelSpec] = {
             "cqr_method",
         ),
     ),
+    "catboost": ModelSpec(
+        module="src.predictor.catboostPredictor",
+        class_name="ModelTraining",
+        label="CatBoost",
+        init_params=("random_state", "step_rfe"),
+    ),
+    "catboostq": ModelSpec(
+        module="src.predictor.catboostConfidence",
+        class_name="ModelTraining",
+        label="CatBoost Quantile / CQR",
+        init_params=(
+            "random_state",
+            "step_rfe",
+            "quantiles",
+            "calibration_method",
+            "cqr_method",
+        ),
+    ),
     "tabpfn": ModelSpec(
         module="src.predictor.tabpfnPredictor",
         class_name="ModelTraining",

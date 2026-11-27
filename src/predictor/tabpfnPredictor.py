@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import f1_score, make_scorer, r2_score
-from sklearn.model_selection import KFold, cross_val_score, train_test_split
+from sklearn.model_selection import KFold, cross_validate, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from tabpfn import TabPFNClassifier, TabPFNRegressor
@@ -196,7 +196,19 @@ class ModelTraining(xgbModel):
         condition = "regression" if if_regression else "classification"
         X_train, X_test, y_train, y_test = self.which_data(if_regression)
         predictor = self.build_model(if_regression)
-        scoring, _ = self._scoring_metric(if_regression)
+        primary_scoring, _ = self._scoring_metric(if_regression)
+        scoring = (
+            {
+                "r2": primary_scoring,
+                "neg_mean_absolute_error": "neg_mean_absolute_error",
+            }
+            if if_regression
+            else {
+                "f1_weighted": primary_scoring,
+                "accuracy": "accuracy",
+                "f1_macro": "f1_macro",
+            }
+        )
 
         pipeline = Pipeline(
             steps=[
@@ -208,7 +220,7 @@ class ModelTraining(xgbModel):
         pipeline.fit(X_train, y_train)
 
         kfold = KFold(n_splits=cv, random_state=self.random_state, shuffle=True)
-        cv_scores = cross_val_score(
+        cv_results = cross_validate(
             pipeline, X_train, y_train, cv=kfold, scoring=scoring, n_jobs=1, verbose=1
         )
 
@@ -221,21 +233,35 @@ class ModelTraining(xgbModel):
             model=pipeline,
         )
 
-        print(f"Mean CV Score {condition}: {cv_scores.mean():.4f} +/- {cv_scores.std():.4f}")
+        for name in scoring:
+            scores = cv_results[f"test_{name}"]
+            print(
+                f"Mean CV Score ({condition}, {name}): "
+                f"{scores.mean():.4f} +/- {scores.std():.4f}"
+            )
+        metrics_cv = pd.DataFrame(
+            {
+                f"split{i}_test_{name}": [cv_results[f"test_{name}"][i]]
+                for name in scoring
+                for i in range(cv)
+            }
+        )
 
-        return pipeline, metrics
+        return pipeline, metrics, metrics_cv
 
     def run_training_pipeline(
         self, selected_features, if_regression=True, param_grid=None, cv=5
     ):
-        model, metrics = self.train_model(
+        model, metrics, metrics_cv = self.train_model(
             selected_features, if_regression=if_regression, cv=cv
         )
         self.save_model(model, if_regression)
 
         condition = "regression" if if_regression else "classification"
         metrics_path = self.save_model_path / f"metrics_{condition}.csv"
+        metrics_cv_path = self.save_model_path / f"metrics_cv_{condition}.csv"
         metrics.to_csv(metrics_path, index_label="metric")
+        metrics_cv.to_csv(metrics_cv_path, index_label="metric")
 
 
 if __name__ == "__main__":
