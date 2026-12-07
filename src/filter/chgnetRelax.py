@@ -3,6 +3,7 @@ import time
 import argparse
 import logging, traceback 
 from pathlib import Path
+import math
 
 import numpy as np 
 import pandas as pd 
@@ -149,7 +150,7 @@ class chgNetRelax:
         """
         #StructureMatcher RMS normalized by (V/n)^(1/3) (Global displacement)
         rms = self.matcher.get_rms_dist(initial, relaxed)
-        rms_norm = float(rms[0]) if rms is not None else np.nan
+        rms_norm = float(rms[0]) if rms is not None else None
 
         #Sitewise RMSD in Angstrom, with CHGNet preserves site ordering
         #index-by-index geometric displacement
@@ -159,7 +160,7 @@ class chgNetRelax:
             dcart = relaxed.lattice.get_cartesian_coords(dfrac)
             rmsd_a = float(np.sqrt(np.mean(np.sum(dcart**2, axis=1))))
         else:
-            rmsd_a = np.nan
+            rmsd_a = None
         
         dvol = 100*(relaxed.volume-initial.volume)/initial.volume
         return rms_norm, rmsd_a, dvol

@@ -2,7 +2,18 @@
 
 import json
 from pathlib import Path
+import math
 
+def _sanitize_json(obj):
+    match obj:
+        case float() if not math.isfinite(obj):
+            return None
+        case dict():
+            return {k: _sanitize_json(v) for k, v in obj.items()}
+        case list():
+            return [_sanitize_json(v) for v in obj]
+        case _:
+            return obj
 
 def load_json(path):
     """Load and return JSON data from *path*."""
@@ -34,7 +45,7 @@ def save_json(metadata, path, update=True):
 
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as handle:
-        json.dump(results, handle, indent=2)
+        json.dump(_sanitize_json(results), handle, indent=2)
 
 def load_cif(cif_dir, mpid):
     cif_path = os.path.join(cif_dir, f"{mpid}.cif")

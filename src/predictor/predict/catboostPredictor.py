@@ -1,4 +1,4 @@
-from src.predictor.xgbPredictor import ModelTraining as template, parse_args
+from src.predictor.predict.xgbPredictor import ModelTraining as template, parse_args
 from catboost import CatBoostRegressor, CatBoostClassifier
 
 class ModelTraining(template):
@@ -29,7 +29,7 @@ class ModelTraining(template):
                 "predictor__learning_rate": [0.03, 0.05, 0.1],
                 "predictor__l2_leaf_reg": [3, 10],
             }
-        return super().tune_model(selected_feature_names, param_grid=None, cv=5, if_regression = True)
+        return super().tune_model(selected_feature_names, param_grid=param_grid, cv=cv, if_regression = if_regression)
 
 if __name__ == "__main__":
     args = parse_args()

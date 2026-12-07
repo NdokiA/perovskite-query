@@ -1,5 +1,5 @@
-from src.predictor.xgbConfidence import ModelTraining as template
-from src.predictor.xgbPredictor import get_parser
+from src.predictor.confidence.xgbConfidence import ModelTraining as template
+from src.predictor.predict.xgbPredictor import get_parser
 from catboost import CatBoostRegressor, CatBoostClassifier
 
 class ModelTraining(template):
@@ -8,9 +8,14 @@ class ModelTraining(template):
         """Select quantile regressor or binary:logistic classifier."""
         if if_regression:
             alpha = self.quantiles if quantile_alpha is None else quantile_alpha
-            alpha_str = ",".join(str(q) for q in alpha)
-            return CatBoostRegressor(
+            if isinstance(alpha, float):
+                alpha_str = f"{alpha}"
+                loss_function = f"Quantile:alpha={alpha_str}"
+            else:
+                alpha_str = ",".join(str(q) for q in alpha)
                 loss_function=f"MultiQuantile:alpha={alpha_str}"
+            return CatBoostRegressor(
+                loss_function=loss_function,
                 random_state=self.random_state,
                 verbose=False,
                 **kwargs
@@ -29,7 +34,7 @@ class ModelTraining(template):
                 "predictor__learning_rate": [0.03, 0.05, 0.1],
                 "predictor__l2_leaf_reg": [3, 10],
             }
-        return super().tune_model(selected_feature_names, param_grid=None, cv=5, if_regression = True)
+        return super().tune_model(selected_feature_names, param_grid=param_grid, cv=cv, if_regression = True)
 
 if __name__ == "__main__":
     parser = get_parser()

@@ -68,7 +68,14 @@ class filterQuery():
         dump_dir = query_dir / "DUMP"
         cache_path = query_dir / "MPCACHE.json"
 
-        self.cif_dirs = str(query_dir / "CIF")
+        cif_dirs = str(query_dir / "CIF")
+        relaxed_cif_dir = query_dir / "RELAXED_CIF"
+
+        if relaxed_cif_dir.is_dir() and any(relaxed_cif_dir.glob("*.cif")):
+            self.cif_dirs = str(relaxed_cif_dir)
+        else:
+            self.cif_dirs = str(raw_cif_dir)
+            
         self.oxi_cif_dirs = str(query_dir / "OXI_CIF")
         self.cif_dump_dirs = str(dump_dir / "CIF")
 
@@ -76,17 +83,33 @@ class filterQuery():
         os.makedirs(self.cif_dump_dirs, exist_ok=True)
         self.log_path = str(log_dir / "queryFilter.log")
 
+
         self.paths = {stage: str(query_dir / fname) for stage, fname in self.STAGE_FILES.items()}
         self.dump_paths = {stage: str(dump_dir / fname) for stage, fname in self.STAGE_FILES.items()}
-
         self.kept = {stage: {} for stage in self.STAGE_FILES}
         self.removed = {stage: {} for stage in self.STAGE_FILES}
+
+        if not os.path.isfile(self.paths["docs"]):
+            docs = self.build_dummy_query()
+        else:
+            docs = self.load_json(self.paths["docs"])
 
         docs = self.load_json(self.paths["docs"])
         self.kept["docs"] = {doc["material_id"]: doc for doc in docs}
 
         self.relaxCalculator = chgNetRelax(cache_path=cache_path, *args, **kwargs) if (self.needRelax or self.needEhull) else None
         self._setup_logger()
+
+    def build_dummy_query(self):
+        """Build and save a minimal QUERY.json from CIF filenames."""
+        cif_dir = Path(self.cif_dirs)
+        docs = [
+            {"material_id": p.stem}
+            for p in sorted(cif_dir.glob("*.cif"))
+        ]
+        self.save_json(docs, self.paths["docs"], update=False)
+        return docs
+        
 
     def load_json(self, path):
         return read_json(path)

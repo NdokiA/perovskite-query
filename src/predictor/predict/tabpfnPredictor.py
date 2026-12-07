@@ -6,8 +6,9 @@ from sklearn.model_selection import KFold, cross_validate, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from tabpfn import TabPFNClassifier, TabPFNRegressor
+from tabpfn.model_loading import save_fitted_tabpfn_model, load_fitted_tabpfn_model
 
-from src.predictor.xgbPredictor import FeaturePruner, ModelTraining as xgbModel, get_parser
+from src.predictor.predict.xgbPredictor import FeaturePruner, ModelTraining as xgbModel, get_parser
 
 
 class ModelTraining(xgbModel):
@@ -217,12 +218,12 @@ class ModelTraining(xgbModel):
                 ("predictor", predictor),
             ]
         )
-        pipeline.fit(X_train, y_train)
 
         kfold = KFold(n_splits=cv, random_state=self.random_state, shuffle=True)
         cv_results = cross_validate(
             pipeline, X_train, y_train, cv=kfold, scoring=scoring, n_jobs=1, verbose=1
         )
+        pipeline.fit(self.X_train, self.y_train)
 
         metrics = self.evaluate_model(
             if_regression,
@@ -249,6 +250,18 @@ class ModelTraining(xgbModel):
 
         return pipeline, metrics, metrics_cv
 
+    def save_model(self, model):
+        self.save_model_path.mkdir(parents=True, exist_ok=True)
+
+        tabpfn_path = self.save_model_path / "tabpfn_model.tabpfn_fit"
+        save_fitted_tabpfn_model(model.named_steps["predictor"], tabpfn_path)
+
+        scaler_path = self.save_model_path / "scaler.pkl"
+        joblib.dump(model.named_steps["scaler"], scaler_path)
+
+        print(f"TabPFN model exported to: {tabpfn_path}")
+        print(f"Scaler exported to: {scaler_path}")
+    
     def run_training_pipeline(
         self, selected_features, if_regression=True, param_grid=None, cv=5
     ):

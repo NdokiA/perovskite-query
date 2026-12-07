@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 from sklearn.model_selection import train_test_split
 
-_REPO_ROOT = str(Path(__file__).resolve().parents[2])
+_REPO_ROOT = str(Path(__file__).resolve().parents[3])
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
@@ -27,7 +27,7 @@ from sklearn.frozen import FrozenEstimator
 from mapie.regression import ConformalizedQuantileRegressor
 from mapie.metrics.regression import regression_coverage_score
 
-from src.predictor.xgbPredictor import FeaturePruner, ModelTraining as xgbModel, get_parser
+from src.predictor.predict.xgbPredictor import FeaturePruner, ModelTraining as xgbModel, get_parser
 
 
 class ModelTraining(xgbModel):
